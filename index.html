@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+    <title>BEKA STUDIO - Emoji Clicker</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --money: #4ad66d;
+            --danger: #f43f5e;
+            --studio: #f8fafc;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Studio Header */
+        #studio-header {
+            padding: 15px;
+            text-align: center;
+            background: rgba(30, 41, 59, 0.5);
+            border-bottom: 1px solid #334155;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #studio-header:hover { background: rgba(56, 189, 248, 0.1); }
+
+        #studio-name {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--studio);
+            margin: 0;
+        }
+
+        #studio-info {
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin-top: 5px;
+            display: none; /* Tıklayınca görünecek */
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Ana Oyun Alanı */
+        #game-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #money-display {
+            font-size: clamp(2.5rem, 12vw, 4rem);
+            font-weight: 800;
+            color: var(--money);
+            text-shadow: 0 0 20px rgba(74, 214, 109, 0.2);
+        }
+
+        #emoji-hero {
+            font-size: clamp(100px, 30vw, 180px);
+            margin: 20px 0;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.1));
+        }
+
+        #click-btn {
+            width: 85%;
+            max-width: 320px;
+            padding: 22px;
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 25px;
+            box-shadow: 0 8px 0 #0284c7;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        #click-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #0284c7;
+        }
+
+        /* Alt Menü */
+        #bottom-nav {
+            display: flex;
+            background: var(--card);
+            padding: 15px;
+            gap: 12px;
+            border-top: 1px solid #334155;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: #334155;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Paneller */
+        .panel {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            width: 100%;
+            height: 75vh;
+            background: var(--card);
+            border-radius: 30px 30px 0 0;
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            box-shadow: 0 -15px 40px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel.active { bottom: 0; }
+
+        .panel-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #334155;
+        }
+
+        .panel-content { flex: 1; overflow-y: auto; padding: 20px; }
+
+        .shop-card {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #334155;
+        }
+
+        .buy-btn {
+            background: var(--money);
+            color: #064e3b;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 800;
+        }
+
+        .buy-btn:disabled { background: #475569; color: #94a3b8; }
+
+        .floating-val {
+            position: absolute;
+            color: var(--money);
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 0.7s forwards;
+        }
+
+        @keyframes floatUp { to { transform: translateY(-120px); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <header id="studio-header" onclick="toggleStudioInfo()">
+        <h1 id="studio-name">BEKA STUDIO</h1>
+        <div id="studio-info">Producer: <b>Kaya KAYA</b> | Powered by Gemini</div>
+    </header>
+
+    <main id="game-view">
+        <div id="money-display">0 ₺</div>
+        <div style="color: #94a3b8; margin-top: 5px;">Saniyede: <span id="cps-val">0</span> ₺</div>
+        <div id="emoji-hero">💰</div>
+        <button id="click-btn">KAZAN!</button>
+    </main>
+
+    <nav id="bottom-nav">
+        <button class="nav-btn" onclick="openPanel('shop-panel')">🛒 MARKET</button>
+        <button class="nav-btn" onclick="openPanel('emoji-panel')">🎭 KOLEKSİYON</button>
+    </nav>
+
+    <div id="shop-panel" class="panel">
+        <div class="panel-header">
+            <h3>Pahalı Yükseltmeler</h3>
+            <button style="background:none; border:none; color:var(--danger); font-size:1.5rem;" onclick="closePanels()">✕</button>
+        </div>
+        <div class="panel-content" id="shop-list"></div>
+    </div>
+
+    <div id="emoji-panel" class="panel">
+        <div class="panel-header">
+            <h3>Lüks Emojiler</h3>
+            <button style="background:none; border:none; color:var(--danger); font-size:1.5rem;" onclick="closePanels()">✕</button>
+        </div>
+        <div class="panel-content" id="emoji-list"></div>
+    </div>
+
+    <audio id="coin-sfx" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+
+    <script>
+        let state = {
+            money: 0,
+            clickPower: 1,
+            autoIncome: 0,
+            activeEmoji: '💰',
+            ownedEmojis: ['💰'],
+            upgrades: {
+                click: { name: 'Gümüş Parmak', cost: 1000, power: 10, count: 0 },
+                auto: { name: 'Kaya Bot v1', cost: 5000, power: 50, count: 0 },
+                mega: { name: 'Beka Sunucu', cost: 50000, power: 500, count: 0 }
+            },
+            emojis: [
+                { char: '💰', price: 0 },
+                { char: '💎', price: 25000 },
+                { char: '👑', price: 150000 },
+                { char: '🔥', price: 500000 },
+                { char: '🛸', price: 2000000 }
+            ]
+        };
+
+        const saved = localStorage.getItem('bekaStudioSave');
+        if(saved) state = JSON.parse(saved);
+
+        function toggleStudioInfo() {
+            const info = document.getElementById('studio-info');
+            info.style.display = (info.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function updateUI() {
+            document.getElementById('money-display').innerText = Math.floor(state.money).toLocaleString() + " ₺";
+            document.getElementById('cps-val').innerText = state.autoIncome.toLocaleString();
+            document.getElementById('emoji-hero').innerText = state.activeEmoji;
+            renderShop();
+            renderEmojis();
+        }
+
+        function renderShop() {
+            const container = document.getElementById('shop-list');
+            container.innerHTML = '';
+            for (let key in state.upgrades) {
+                const u = state.upgrades[key];
+                container.innerHTML += `
+                    <div class="shop-card">
+                        <div>
+                            <h4>${u.name}</h4>
+                            <p>Güç: +${u.power} | Adet: ${u.count}</p>
+                        </div>
+                        <button class="buy-btn" onclick="buyUpg('${key}')" ${state.money < u.cost ? 'disabled' : ''}>
+                            ${Math.floor(u.cost).toLocaleString()} ₺
+                        </button>
+                    </div>`;
+            }
+        }
+
+        function renderEmojis() {
+            const container = document.getElementById('emoji-list');
+            container.innerHTML = '';
+            state.emojis.forEach(e => {
+                const owned = state.ownedEmojis.includes(e.char);
+                container.innerHTML += `
+                    <div class="shop-card">
+                        <span style="font-size:2rem">${e.char}</span>
+                        <button class="buy-btn" onclick="${owned ? `selectE('${e.char}')` : `buyE('${e.char}', ${e.price})`}" 
+                                ${!owned && state.money < e.price ? 'disabled' : ''}>
+                            ${owned ? 'KULLAN' : e.price.toLocaleString() + ' ₺'}
+                        </button>
+                    </div>`;
+            });
+        }
+
+        document.getElementById('click-btn').addEventListener('click', (e) => {
+            state.money += state.clickPower;
+            document.getElementById('coin-sfx').currentTime = 0;
+            document.getElementById('coin-sfx').play();
+            createFloat(e.clientX, e.clientY, "+" + state.clickPower);
+            updateUI();
+            save();
+        });
+
+        function buyUpg(k) {
+            const u = state.upgrades[k];
+            if(state.money >= u.cost) {
+                state.money -= u.cost;
+                u.count++;
+                if(k === 'click') state.clickPower += u.power;
+                else state.autoIncome += u.power;
+                u.cost *= 2.5; // Daha pahalı fiyat artışı
+                updateUI();
+                save();
+            }
+        }
+
+        function buyE(c, p) {
+            if(state.money >= p) {
+                state.money -= p;
+                state.ownedEmojis.push(c);
+                state.activeEmoji = c;
+                updateUI();
+                save();
+            }
+        }
+
+        function selectE(c) { state.activeEmoji = c; closePanels(); updateUI(); save(); }
+
+        function openPanel(id) { closePanels(); document.getElementById(id).classList.add('active'); }
+        function closePanels() { document.querySelectorAll('.panel').forEach(p => p.classList.remove('active')); }
+        function createFloat(x, y, t) {
+            const el = document.createElement('div');
+            el.className = 'floating-val';
+            el.style.left = x + 'px'; el.style.top = y + 'px';
+            el.innerText = t;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 600);
+        }
+        function save() { localStorage.setItem('bekaStudioSave', JSON.stringify(state)); }
+
+        setInterval(() => { if(state.autoIncome > 0) { state.money += (state.autoIncome / 10); updateUI(); } }, 100);
+        updateUI();
+    </script>
+</body>
+</html>
